@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Alunos</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+    <h1>Controle de Alunos</h1>
+
+    <div id="mensagem"></div>
+
+    <form id="form-aluno">
+        <input type="text" id="nome" placeholder="Nome" required>
+        <input type="number" id="idade" placeholder="Idade" required>
+        <input type="text" id="matricula" placeholder="Matrícula">
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <div id="lista-alunos"></div>
+
+    <script>
+        const listaAlunos = document.getElementById("lista-alunos");
+        const formAluno = document.getElementById("form-aluno");
+
+        carregarAlunos();
+
+        async function carregarAlunos() {
+            try {
+                const resposta = await fetch("/api/alunos");
+                const alunos = await resposta.json();
+
+                listaAlunos.innerHTML = "";
+
+                alunos.forEach(aluno => {
+                    listaAlunos.innerHTML += criarCard(aluno);
+                });
+
+            } catch {
+                listaAlunos.innerHTML =
+                    "<p>Erro ao conectar ao banco de dados. Verifique se o MySQL está ativo.</p>";
+            }
+        }
+
+        function criarCard(aluno) {
+
+            let badge = "Sem notas";
+            let classeBadge = "badge-sem-notas";
+
+            if (aluno.notas.length > 0) {
+                if (aluno.aprovado) {
+                    badge = "Aprovado";
+                    classeBadge = "badge-aprovado";
+                } else {
+                    badge = "Reprovado";
+                    classeBadge = "badge-reprovado";
+                }
+            }
+
+            return `
+                <div class="card-aluno" data-id="${aluno.id}">
+                    <h3>${aluno.nome}</h3>
+
+                    <p><strong>Idade:</strong> ${aluno.idade}</p>
+                    <p><strong>Matrícula:</strong> ${aluno.matricula || "-"}</p>
+
+                    <span class="${classeBadge}">
+                        ${badge} | Média: ${aluno.media}
+                    </span>
+
+                    <h4>Notas</h4>
+
+                    <ul>
+                        ${aluno.notas.map(nota => `
+                            <li>
+                                ${nota.descricao} - ${nota.valor}
+
+                                <button
+                                    class="btn-remover-nota"
+                                    data-nota="${nota.id}">
+                                    Remover
+                                </button>
+                            </li>
+                        `).join("")}
+                    </ul>
+
+                    <form class="form-nota">
+                        <input type="text"
+                               name="descricao"
+                               placeholder="Descrição">
+
+                        <input type="number"
+                               step="0.1"
+                               min="0"
+                               max="10"
+                               name="valor"
+                               placeholder="Nota">
+
+                        <button type="submit">
+                            Adicionar Nota
+                        </button>
+                    </form>
+
+                    <button class="btn-editar">
+                        Editar
+                    </button>
+
+                    <button class="btn-deletar">
+                        Excluir
+                    </button>
+                </div>
+            `;
+        }
+
+        formAluno.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const dados = {
+                nome: nome.value,
+                idade: Number(idade.value),
+                matricula: matricula.value
+            };
+
+            await fetch("/api/alunos", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            });
+
+            formAluno.reset();
+            carregarAlunos();
+        });
+
+        listaAlunos.addEventListener("click", async (e) => {
+
+            const card = e.target.closest(".card-aluno");
+            if (!card) return;
+
+            const alunoId = card.dataset.id;
+
+            if (e.target.classList.contains("btn-deletar")) {
+
+                await fetch(`/api/alunos/${alunoId}`, {
+                    method: "DELETE"
+                });
+
+                carregarAlunos();
+            }
+
+            if (e.target.classList.contains("btn-editar")) {
+
+                const nome = prompt("Nome:");
+                const idade = Number(prompt("Idade:"));
+                const matricula = prompt("Matrícula:");
+
+                await fetch(`/api/alunos/${alunoId}`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        nome,
+                        idade,
+                        matricula
+                    })
+                });
+
+                carregarAlunos();
+            }
+
+            if (e.target.classList.contains("btn-remover-nota")) {
+
+                const notaId = e.target.dataset.nota;
+
+                await fetch(`/api/notas/${notaId}`, {
+                    method: "DELETE"
+                });
+
+                carregarAlunos();
+            }
+        });
+
+        listaAlunos.addEventListener("submit", async (e) => {
+
+            if (!e.target.classList.contains("form-nota"))
+                return;
+
+            e.preventDefault();
+
+            const card = e.target.closest(".card-aluno");
+            const alunoId = card.dataset.id;
+
+            const descricao =
+                e.target.descricao.value;
+
+            const valor =
+                Number(e.target.valor.value);
+
+            await fetch(
+                `/api/alunos/${alunoId}/notas`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        descricao,
+                        valor
+                    })
+                }
+            );
+
+            carregarAlunos();
+        });
+    </script>
+
+</body>
+</html>

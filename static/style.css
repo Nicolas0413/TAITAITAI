@@ -1,0 +1,57 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+#form-aluno {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#lista-alunos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.card-aluno {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 15px;
+    background: #fff;
+}
+
+.badge-aprovado {
+    background: green;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.badge-reprovado {
+    background: red;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.badge-sem-notas {
+    background: gray;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.form-nota {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+button {
+    cursor: pointer;
+}
