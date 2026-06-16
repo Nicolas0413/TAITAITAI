@@ -1,57 +1,124 @@
-body {
-    font-family: Arial, sans-serif;
-    max-width: 1200px;
-    margin: auto;
-    padding: 20px;
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
-#form-aluno {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+body{
+    font-family:Arial, sans-serif;
+    padding:20px;
+    background:#beac858e;
 }
 
-#lista-alunos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
+h1{
+    margin-bottom:20px;
+    color: white;
 }
 
-.card-aluno {
-    border: 1px solid #ccc;
+h2 {
+    color: white;
+    margin-bottom: 10px;
+}
+
+#form-aluno{
+    display:flex;
+    gap:10px;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+input{
+    padding:8px;
+    border:none;
+    border-bottom-left-radius:6px;
+    border-top-left-radius:6px;
+}
+
+input:active, input:focus{
+    outline:none;
+    border:none;
+}
+
+button{
+    padding:8px 12px;
+    cursor:pointer;
+    border: none;
     border-radius: 10px;
-    padding: 15px;
-    background: #fff;
+    transition: all 0.3s ease;
 }
 
-.badge-aprovado {
-    background: green;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 5px;
+button:hover{
+    opacity: 0.7;
+    transform: scale(1.05);
 }
 
-.badge-reprovado {
-    background: red;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 5px;
+/*----------------------------------------------------------------------*/
+/*----------------------------------------------------------------------*/
+/*----------------------------------------------------------------------*/
+
+#lista-alunos{
+    display:grid;
+    grid-template-columns:
+        repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
 }
 
-.badge-sem-notas {
-    background: gray;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 5px;
+.card-aluno{
+    background:rgb(221, 221, 221);
+    padding:15px;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    border-bottom-left-radius:30px;
+    border-top-right-radius:30px;
 }
 
-.form-nota {
-    display: grid;
-    grid-template-columns: 2fr 1fr auto;
-    gap: 10px;
-    margin-top: 10px;
+.card-aluno h3{
+    margin-bottom:10px;
 }
 
-button {
-    cursor: pointer;
+.card-aluno p{
+    margin:5px 0;
+}
+
+.card-aluno ul{
+    margin:10px 0;
+    padding-left:20px;
+}
+
+.form-nota{
+    display:grid;
+    grid-template-columns:2fr 1fr auto;
+    gap:8px;
+    margin-top:10px;
+}
+
+.acoes{
+    margin-top:10px;
+    display:flex;
+    gap:10px;
+}
+
+.badge-aprovado{
+    background:#198754;
+    color:white;
+    padding:4px 8px;
+    border-radius:5px;
+}
+
+.badge-reprovado{
+    background:#dc3545;
+    color:white;
+    padding:4px 8px;
+    border-radius:5px;
+}
+
+.badge-sem-notas{
+    background:#6c757d;
+    color:white;
+    padding:4px 8px;
+    border-radius:5px;
+}
+
+#mensagem-erro{
+    color:red;
+    margin-bottom:15px;
 }

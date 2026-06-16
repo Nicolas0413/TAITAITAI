@@ -32,10 +32,10 @@ def api_alunos(request):
     if erro:
         return erro
     nome, idade = payload.get("nome"), payload.get("idade")
-    matricula = payload.get("matricula", "")
+
     if not nome or not isinstance(idade, int):
         return JsonResponse({"error": "Dados invalidos."}, status=400)
-    novo = Aluno.objects.create(nome=nome, idade=idade, matricula=str(matricula)[:20])
+    novo = Aluno.objects.create(nome=nome, idade=idade)
     return JsonResponse(novo.to_dict(), status=201)
 
 @csrf_exempt
@@ -54,8 +54,47 @@ def aluno_detalhe(request, aluno_id):
         aluno.nome = payload["nome"]
     if isinstance(payload.get("idade"), int):
         aluno.idade = payload["idade"]
-    if payload.get("matricula") is not None:
-        aluno.matricula = str(payload["matricula"])[:20]
     aluno.save()
     aluno = Aluno.objects.prefetch_related("notas").get(pk=aluno_id)
+    return JsonResponse(aluno.to_dict())
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_notas(request, aluno_id):
+    aluno, erro = _buscar_aluno(aluno_id)
+
+    if erro:
+        return erro
+    payload, erro = _ler_json(request)
+
+    if erro:
+        return erro
+    valor = payload.get("valor")
+    descricao = payload.get("descricao", "")
+    
+    if not isinstance(valor, (int, float)) or valor < 0 or valor > 10:
+        return JsonResponse({"error": "Nota inválida (use 0 a 10)."}, status=400)
+
+    Nota.objects.create(
+        aluno=aluno,
+        valor=float(valor),
+        descricao=str(descricao)[:60],
+    )
+
+    aluno = Aluno.objects.prefetch_related("notas").get(pk=aluno_id)
+    return JsonResponse(aluno.to_dict(), status=201)
+
+@csrf_exempt
+@require_http_methods(["DELETE"])
+
+def remover_nota(request, nota_id):
+
+    try:
+        nota = Nota.objects.select_related("aluno").get(pk=nota_id)
+    except Nota.DoesNotExist:
+        return JsonResponse({"erro": "Nota não encontrada"}, status=404)
+    aluno_id = nota.aluno_id
+    nota.delete()
+    aluno = Aluno.objects.prefetch_related("notas").get(pk=aluno_id)
+
     return JsonResponse(aluno.to_dict())
